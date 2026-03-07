@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class HealthResponse(BaseModel):
     status: str
     simulation_state: str
+    evaluation_open: bool
     timestamp: str
 
 

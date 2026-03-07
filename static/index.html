@@ -50,6 +50,11 @@
     </div>
   </header>
 
+  <!-- Eval status banner -->
+  <div id="eval-banner" class="border-b border-gray-800 hidden">
+    <div class="max-w-5xl mx-auto px-6 py-3"></div>
+  </div>
+
   <main class="max-w-5xl mx-auto px-6 py-10 space-y-12">
 
     <!-- Quick Start -->
@@ -97,7 +102,7 @@
             <div>
               <p class="text-gray-200 font-medium">Fetch the evaluation dataset and submit for official scoring</p>
               <code class="text-sm text-purple-400">GET /evaluate/observations</code> &nbsp; <code class="text-sm text-purple-400">POST /evaluate/submit</code>
-              <span class="text-gray-500 text-sm ml-2">(this is your actual score)</span>
+              <span class="text-amber-500 text-sm ml-2">(opens ~1 hr before hacking ends)</span>
             </div>
           </div>
           <div class="flex items-start gap-3">
@@ -145,6 +150,7 @@
             <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
   "status": "ok",
   "simulation_state": "running",  <span class="text-gray-500">// "stopped" | "running" | "paused"</span>
+  "evaluation_open": false,       <span class="text-gray-500">// true when eval endpoints are unlocked</span>
   "timestamp": "2026-03-07T09:00:00+00:00"
 }</code></pre>
           </div>
@@ -282,6 +288,9 @@
           </summary>
           <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
             <p class="text-gray-400 text-sm">Get the evaluation dataset &mdash; a fixed set of observations that are the same for every team. This is the data your final score is based on.</p>
+            <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-3 text-sm text-amber-300 mb-3">
+              <strong>Time-gated:</strong> This endpoint is locked until approximately 1 hour before hacking ends. You will receive a <code>403</code> until the organizers open evaluation. Use the live feed to train and iterate until then.
+            </div>
             <div class="bg-purple-900/20 border border-purple-800/30 rounded-lg p-3 text-sm text-purple-300">
               <strong>Important:</strong> The eval dataset is separate from the live feed. It is deterministic &mdash; every team gets identical observations. Your score depends on how well you classify ALL of these.
             </div>
@@ -315,6 +324,9 @@
           </summary>
           <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
             <p class="text-gray-400 text-sm">Submit your classifications for the eval observations and receive your score immediately. Observations you don't submit count as wrong.</p>
+            <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-3 text-sm text-amber-300 mb-3">
+              <strong>Time-gated:</strong> Submissions are locked until the organizers open evaluation (~1 hour before hacking ends). Returns <code>403</code> until then.
+            </div>
             <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-3 text-sm text-amber-300">
               <strong>60-second cooldown</strong> between evaluation attempts. Your best score across all attempts is tracked.
             </div>
@@ -719,12 +731,16 @@ curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/scores/me</code></pre>
   </footer>
 
   <script>
-    // Check server health and update status badge
+    // Check server health, simulation status, and eval status
     (async function() {
       const badge = document.getElementById('status-badge');
+      const banner = document.getElementById('eval-banner');
+      const inner = banner.querySelector('div');
       try {
         const resp = await fetch('/health');
         const data = await resp.json();
+
+        // Simulation badge
         if (data.simulation_state === 'running') {
           badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-emerald-900/30 border-emerald-700/50 text-emerald-400';
           badge.textContent = 'Simulation Running';
@@ -735,6 +751,16 @@ curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/scores/me</code></pre>
           badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-gray-800 border-gray-700 text-gray-400';
           badge.textContent = 'Simulation Stopped';
         }
+
+        // Eval banner
+        if (data.evaluation_open) {
+          banner.className = 'border-b border-emerald-800/50 bg-emerald-950/30';
+          inner.innerHTML = '<div class="flex items-center gap-3"><span class="flex-shrink-0 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-emerald-300 text-sm font-medium">Evaluation is OPEN.</span><span class="text-emerald-500/70 text-sm">Fetch /evaluate/observations and submit your classifications now!</span></div>';
+        } else {
+          banner.className = 'border-b border-amber-800/50 bg-amber-950/30';
+          inner.innerHTML = '<div class="flex items-center gap-3"><span class="flex-shrink-0 w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span><span class="text-amber-300 text-sm font-medium">Evaluation is currently locked.</span><span class="text-amber-500/70 text-sm">It will be opened by organizers approximately 1 hour before hacking ends.</span></div>';
+        }
+        banner.classList.remove('hidden');
       } catch {
         badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-red-900/30 border-red-700/50 text-red-400';
         badge.textContent = 'Server Unreachable';
