@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find My Force - API Reference</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gray: {
+              950: '#030712',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    details[open] summary .chevron { transform: rotate(90deg); }
+    .chevron { transition: transform 0.2s; }
+    pre code { font-size: 0.8rem; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 antialiased">
+
+  <!-- Hero -->
+  <header class="border-b border-gray-800">
+    <div class="max-w-5xl mx-auto px-6 py-12">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-4xl font-bold tracking-tight">Find My Force</h1>
+          <p class="text-gray-400 mt-2 text-lg">RF Signal Classification &amp; Geolocation Challenge</p>
+        </div>
+        <div id="status-badge" class="px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-gray-800 border-gray-700 text-gray-400">
+          Checking...
+        </div>
+      </div>
+      <div class="flex gap-2 flex-wrap text-sm">
+        <span class="px-3 py-1 rounded-full bg-cyan-900/40 text-cyan-400 border border-cyan-800/50">Authenticate</span>
+        <span class="text-gray-600">&rarr;</span>
+        <span class="px-3 py-1 rounded-full bg-blue-900/40 text-blue-400 border border-blue-800/50">Train on Live Feed</span>
+        <span class="text-gray-600">&rarr;</span>
+        <span class="px-3 py-1 rounded-full bg-purple-900/40 text-purple-400 border border-purple-800/50">Classify Eval Set</span>
+        <span class="text-gray-600">&rarr;</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-900/40 text-emerald-400 border border-emerald-800/50">Get Scored</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-10 space-y-12">
+
+    <!-- Quick Start -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="quickstart">Quick Start</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+        <div class="grid gap-3">
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-gray-300 text-xs font-bold flex items-center justify-center">1</span>
+            <div>
+              <p class="text-gray-200 font-medium">Check server health</p>
+              <code class="text-sm text-cyan-400">GET /health</code>
+              <span class="text-gray-500 text-sm ml-2">No auth required</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-gray-300 text-xs font-bold flex items-center justify-center">2</span>
+            <div>
+              <p class="text-gray-200 font-medium">Get receiver positions &amp; path loss model (once)</p>
+              <code class="text-sm text-cyan-400">GET /config/receivers</code> &nbsp; <code class="text-sm text-cyan-400">GET /config/pathloss</code>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-gray-300 text-xs font-bold flex items-center justify-center">3</span>
+            <div>
+              <p class="text-gray-200 font-medium">Connect to the observation feed</p>
+              <code class="text-sm text-cyan-400">GET /feed/stream</code>
+              <span class="text-gray-500 text-sm ml-2">(SSE) or</span>
+              <code class="text-sm text-cyan-400 ml-1">GET /feed/observations</code>
+              <span class="text-gray-500 text-sm ml-2">(polling)</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-gray-300 text-xs font-bold flex items-center justify-center">4</span>
+            <div>
+              <p class="text-gray-200 font-medium">Build your classifier using the live feed as training data</p>
+              <code class="text-sm text-cyan-400">POST /submissions/classify</code>
+              <span class="text-gray-500 text-sm ml-2">or</span>
+              <code class="text-sm text-cyan-400 ml-1">POST /submissions/batch</code>
+              <span class="text-gray-500 text-sm ml-2">(practice, not scored)</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-purple-900 text-purple-300 text-xs font-bold flex items-center justify-center">5</span>
+            <div>
+              <p class="text-gray-200 font-medium">Fetch the evaluation dataset and submit for official scoring</p>
+              <code class="text-sm text-purple-400">GET /evaluate/observations</code> &nbsp; <code class="text-sm text-purple-400">POST /evaluate/submit</code>
+              <span class="text-gray-500 text-sm ml-2">(this is your actual score)</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-gray-300 text-xs font-bold flex items-center justify-center">6</span>
+            <div>
+              <p class="text-gray-200 font-medium">Check your score</p>
+              <code class="text-sm text-cyan-400">GET /scores/me</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authentication -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="auth">Authentication</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+        <p class="text-gray-300">All endpoints (except <code class="text-cyan-400">/health</code>) require your team API key in the request header:</p>
+        <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-emerald-400">X-API-Key: &lt;your-team-api-key&gt;</code></pre>
+        <p class="text-gray-400 text-sm">Your API key will be provided by the organizer at the start of the event.</p>
+        <div class="flex gap-4 text-sm">
+          <span class="text-gray-400"><code class="text-red-400">401</code> Missing header</span>
+          <span class="text-gray-400"><code class="text-red-400">403</code> Invalid key</span>
+          <span class="text-gray-400"><code class="text-amber-400">429</code> Rate limit exceeded</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Endpoints -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="endpoints">API Endpoints</h2>
+      <div class="space-y-4">
+
+        <!-- Health -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl" open>
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/health</code>
+            <span class="text-gray-500 text-sm ml-auto">No auth</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Check if the server is running and get simulation state.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "status": "ok",
+  "simulation_state": "running",  <span class="text-gray-500">// "stopped" | "running" | "paused"</span>
+  "timestamp": "2026-03-07T09:00:00+00:00"
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Feed Stream -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/feed/stream</code>
+            <span class="text-gray-500 text-sm ml-auto">Server-Sent Events</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Real-time streaming of RF observations via SSE. Recommended for most teams.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Event Types</p>
+            <ul class="text-sm text-gray-400 list-disc ml-5 space-y-1">
+              <li><code class="text-cyan-400">observation</code> &mdash; Contains an observation JSON object</li>
+              <li><code class="text-cyan-400">keepalive</code> &mdash; Empty, sent every 30s if no observations</li>
+            </ul>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-4">Observation Schema</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "observation_id": "obs-a1b2c3",        <span class="text-gray-500">// Unique ID, use this when submitting</span>
+  "timestamp": "2026-03-07T09:05:12Z",
+  "receiver_id": "RX-01",               <span class="text-gray-500">// Which receiver detected this</span>
+  "rssi_dbm": -72.4,                    <span class="text-gray-500">// Received signal strength (dBm)</span>
+  "iq_snapshot": [0.12, -0.34, ...],    <span class="text-gray-500">// 256 floats: [0..127]=I, [128..255]=Q</span>
+  "snr_estimate_db": 14.2,              <span class="text-gray-500">// Signal-to-noise ratio (dB)</span>
+  "time_of_arrival_ns": 1523.7          <span class="text-gray-500">// Nanoseconds (may be null)</span>
+}</code></pre>
+            <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-3 text-sm text-amber-300">
+              <strong>Note:</strong> If you get a <code>503</code> error, too many SSE connections are open. Fall back to the polling endpoint.
+            </div>
+          </div>
+        </details>
+
+        <!-- Feed Polling -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/feed/observations</code>
+            <span class="text-gray-500 text-sm ml-auto">Polling alternative</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Poll for recent observations. Use if SSE is not suitable for your setup.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Query Parameters</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-gray-500 text-left"><th class="pr-4 py-2">Param</th><th class="pr-4 py-2">Type</th><th class="pr-4 py-2">Default</th><th class="py-2">Description</th></tr></thead>
+                <tbody class="text-gray-400">
+                  <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">since</code></td><td class="pr-4 py-2">string</td><td class="pr-4 py-2">none</td><td class="py-2">ISO 8601 timestamp. Only return observations after this time.</td></tr>
+                  <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">limit</code></td><td class="pr-4 py-2">int</td><td class="pr-4 py-2">50</td><td class="py-2">Max observations to return (1&ndash;500)</td></tr>
+                  <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">receiver_id</code></td><td class="pr-4 py-2">string</td><td class="pr-4 py-2">none</td><td class="py-2">Filter by specific receiver</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-4">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "observations": [ ... ],  <span class="text-gray-500">// Array of observation objects (same schema as SSE)</span>
+  "count": 50,
+  "has_more": true          <span class="text-gray-500">// true if more observations exist beyond limit</span>
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Classify -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/50 text-blue-400">POST</span>
+            <code class="text-gray-200 font-medium">/submissions/classify</code>
+            <span class="text-gray-500 text-sm ml-auto">Single submission</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Submit a classification for one observation. Optionally include a position estimate for geolocation scoring.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Request Body</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "observation_id": "obs-a1b2c3",         <span class="text-gray-500">// required, from the feed</span>
+  "classification_label": "Radar-Altimeter", <span class="text-gray-500">// required, your predicted signal type</span>
+  "confidence": 0.85,                     <span class="text-gray-500">// required, 0.0 to 1.0</span>
+  "estimated_latitude": 49.2608,          <span class="text-gray-500">// optional, for geolocation scoring</span>
+  "estimated_longitude": -123.2460        <span class="text-gray-500">// optional, for geolocation scoring</span>
+}</code></pre>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-4">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "submission_id": "uuid-string",
+  "observation_id": "obs-a1b2c3",
+  "accepted": true,
+  "message": "accepted"      <span class="text-gray-500">// or "duplicate" / "observation_not_found"</span>
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Batch -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/50 text-blue-400">POST</span>
+            <code class="text-gray-200 font-medium">/submissions/batch</code>
+            <span class="text-gray-500 text-sm ml-auto">Batch (1&ndash;100)</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Submit up to 100 classifications in one request.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Request Body</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "submissions": [
+    {
+      "observation_id": "obs-a1b2c3",
+      "classification_label": "Radar-Altimeter",
+      "confidence": 0.85,
+      "estimated_latitude": 49.2608,      <span class="text-gray-500">// optional</span>
+      "estimated_longitude": -123.2460    <span class="text-gray-500">// optional</span>
+    },
+    ...  <span class="text-gray-500">// 1 to 100 items</span>
+  ]
+}</code></pre>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-4">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "results": [ ... ],       <span class="text-gray-500">// Array of per-submission results</span>
+  "accepted_count": 8,
+  "rejected_count": 2
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Eval Observations -->
+        <details class="bg-gray-900 border border-purple-800/50 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/evaluate/observations</code>
+            <span class="ml-2 px-2 py-0.5 rounded text-xs font-bold bg-purple-900/50 text-purple-400">EVALUATION</span>
+            <span class="text-gray-500 text-sm ml-auto">Fixed test set</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Get the evaluation dataset &mdash; a fixed set of observations that are the same for every team. This is the data your final score is based on.</p>
+            <div class="bg-purple-900/20 border border-purple-800/30 rounded-lg p-3 text-sm text-purple-300">
+              <strong>Important:</strong> The eval dataset is separate from the live feed. It is deterministic &mdash; every team gets identical observations. Your score depends on how well you classify ALL of these.
+            </div>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "observations": [
+    {
+      "observation_id": "eval-uuid-...",
+      "timestamp": "2026-03-07T00:00:00+00:00",
+      "receiver_id": "RX-01",
+      "rssi_dbm": -72.4,
+      "iq_snapshot": [0.12, -0.34, ...],  <span class="text-gray-500">// 256 floats</span>
+      "snr_estimate_db": 14.2,
+      "time_of_arrival_ns": 1523.7
+    },
+    ...
+  ],
+  "count": 75   <span class="text-gray-500">// Total eval observations (~50-80)</span>
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Eval Submit -->
+        <details class="bg-gray-900 border border-purple-800/50 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/50 text-blue-400">POST</span>
+            <code class="text-gray-200 font-medium">/evaluate/submit</code>
+            <span class="ml-2 px-2 py-0.5 rounded text-xs font-bold bg-purple-900/50 text-purple-400">EVALUATION</span>
+            <span class="text-gray-500 text-sm ml-auto">Submit &amp; get scored</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Submit your classifications for the eval observations and receive your score immediately. Observations you don't submit count as wrong.</p>
+            <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-3 text-sm text-amber-300">
+              <strong>60-second cooldown</strong> between evaluation attempts. Your best score across all attempts is tracked.
+            </div>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-3">Request Body</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "submissions": [
+    {
+      "observation_id": "eval-uuid-...",       <span class="text-gray-500">// from /evaluate/observations</span>
+      "classification_label": "Radar-Altimeter",
+      "confidence": 0.92,
+      "estimated_latitude": 49.2608,           <span class="text-gray-500">// optional</span>
+      "estimated_longitude": -123.2460         <span class="text-gray-500">// optional</span>
+    },
+    ...  <span class="text-gray-500">// Submit for ALL eval observations for best score</span>
+  ]
+}</code></pre>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-4">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "total_score": 67.4,
+  "classification_score": 72.1,
+  "geolocation_score": 58.3,
+  "novelty_detection_score": 65.0,
+  "total_observations": 75,
+  "submissions_count": 70,
+  "correct_classifications": 52,
+  "coverage": 93.3,                 <span class="text-gray-500">// % of eval obs you submitted for</span>
+  "average_cep_meters": 312.5,
+  "per_class_scores": [ ... ],
+  "attempt_number": 3,
+  "is_best": true,                  <span class="text-gray-500">// Whether this attempt beat your previous best</span>
+  "best_total_score": 67.4,
+  "cooldown_seconds": 60
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Scores/me -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/scores/me</code>
+            <span class="text-gray-500 text-sm ml-auto">Your team's score</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Get your team's detailed score breakdown.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "team_id": "abc123",
+  "team_name": "Signal Hunters",
+  "total_score": 67.4,
+  "classification_score": 72.1,       <span class="text-gray-500">// F1-based (40% of total)</span>
+  "geolocation_score": 58.3,          <span class="text-gray-500">// CEP-based (30% of total)</span>
+  "novelty_detection_score": 65.0,    <span class="text-gray-500">// Hostile detection (30% of total)</span>
+  "submissions_count": 142,
+  "correct_classifications": 98,
+  "average_cep_meters": 312.5,        <span class="text-gray-500">// null if no geo submissions</span>
+  "per_class_scores": [
+    { "label": "Radar-Altimeter", "precision": 0.92, "recall": 0.88, "f1": 0.90, "count": 45 },
+    ...
+  ],
+  "last_submission_at": "2026-03-07T10:30:00Z"
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Config Receivers -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/config/receivers</code>
+            <span class="text-gray-500 text-sm ml-auto">Receiver network</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Get positions and specifications of all receivers. Call once at startup &mdash; needed for geolocation.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "receivers": [
+    {
+      "receiver_id": "RX-01",
+      "latitude": 49.2606,
+      "longitude": -123.2460,
+      "sensitivity_dbm": -90.0,       <span class="text-gray-500">// Min detectable signal (dBm)</span>
+      "timing_accuracy_ns": 50.0      <span class="text-gray-500">// ToA measurement noise (ns)</span>
+    },
+    ...
+  ]
+}</code></pre>
+          </div>
+        </details>
+
+        <!-- Config Pathloss -->
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/50 text-emerald-400">GET</span>
+            <code class="text-gray-200 font-medium">/config/pathloss</code>
+            <span class="text-gray-500 text-sm ml-auto">RF propagation model</span>
+          </summary>
+          <div class="px-6 pb-6 space-y-3 border-t border-gray-800 pt-4">
+            <p class="text-gray-400 text-sm">Get the path loss model parameters. Use to convert RSSI measurements to distance estimates.</p>
+            <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Response</p>
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300">{
+  "rssi_ref_dbm": -30.0,             <span class="text-gray-500">// RSSI at reference distance</span>
+  "d_ref_m": 1.0,                    <span class="text-gray-500">// Reference distance (meters)</span>
+  "path_loss_exponent": 2.8,         <span class="text-gray-500">// Environment-dependent (2=free space, 3+=urban)</span>
+  "rssi_noise_std_db": 3.5           <span class="text-gray-500">// Measurement noise std dev (dB)</span>
+}</code></pre>
+            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4 mt-3">
+              <p class="text-xs text-gray-500 uppercase font-semibold tracking-wider mb-2">Path Loss Formula</p>
+              <p class="text-gray-300 font-mono text-sm">RSSI = rssi_ref - 10 &times; n &times; log<sub>10</sub>(d / d_ref)</p>
+              <p class="text-gray-500 text-xs mt-2">Rearranged for distance: <span class="font-mono text-gray-400">d = d_ref &times; 10<sup>((rssi_ref - RSSI) / (10 &times; n))</sup></span></p>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- Data Format -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="data">Data Format</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+        <h3 class="text-lg font-semibold text-gray-200">IQ Snapshot</h3>
+        <ul class="text-sm text-gray-400 list-disc ml-5 space-y-1">
+          <li><strong>256 float values</strong> per observation</li>
+          <li>Indices <code class="text-cyan-400">0&ndash;127</code> = In-phase (I) component</li>
+          <li>Indices <code class="text-cyan-400">128&ndash;255</code> = Quadrature (Q) component</li>
+          <li>Sample rate: <strong>10 MS/s</strong></li>
+          <li>To get complex IQ: <code class="text-cyan-400">complex_iq = I + j*Q</code></li>
+        </ul>
+
+        <h3 class="text-lg font-semibold text-gray-200 mt-6">Key Fields</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead><tr class="text-gray-500 text-left"><th class="pr-4 py-2">Field</th><th class="pr-4 py-2">Type</th><th class="py-2">Description</th></tr></thead>
+            <tbody class="text-gray-400">
+              <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">rssi_dbm</code></td><td class="pr-4 py-2">float</td><td class="py-2">Received Signal Strength Indicator in dBm. Stronger (less negative) = closer or more powerful emitter.</td></tr>
+              <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">snr_estimate_db</code></td><td class="pr-4 py-2">float</td><td class="py-2">Signal-to-Noise Ratio in dB. Higher = cleaner signal, easier to classify.</td></tr>
+              <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">time_of_arrival_ns</code></td><td class="pr-4 py-2">float|null</td><td class="py-2">Time of arrival in nanoseconds. Can be used with multiple receivers for TDOA geolocation. May be null.</td></tr>
+              <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-cyan-400">receiver_id</code></td><td class="pr-4 py-2">string</td><td class="py-2">Which receiver detected this observation. Same emitter signal detected by different receivers will have different observation IDs.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signal Catalog -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="signals">Signal Catalog</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-6">
+        <p class="text-gray-400 text-sm">The simulation contains signals from three affiliations. Your training data (the live feed) includes <strong class="text-gray-200">labeled friendly signals only</strong>. Hostile and civilian signals appear in the evaluation set but you have no labeled training examples for them.</p>
+
+        <div>
+          <h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Friendly (in training data)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-gray-500 text-left"><th class="pr-4 py-2">Signal Type</th><th class="pr-4 py-2">Modulation</th><th class="py-2">Operational Role</th></tr></thead>
+              <tbody class="text-gray-400">
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-emerald-400">Radar-Altimeter</code></td><td class="pr-4 py-2">FMCW</td><td class="py-2">Navigation radar on friendly UAVs</td></tr>
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-emerald-400">Satcom</code></td><td class="pr-4 py-2">BPSK</td><td class="py-2">Satellite communications link</td></tr>
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-emerald-400">short-range</code></td><td class="pr-4 py-2">ASK</td><td class="py-2">Low-power telemetry from friendly UGVs</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-red-500"></span> Hostile (from intelligence reports &mdash; NOT in training data)
+          </h3>
+          <div class="bg-red-900/10 border border-red-800/30 rounded-lg p-3 mb-3 text-sm text-red-300">
+            <strong>Intelligence briefing:</strong> Adversary forces are operating these systems in the area. You have no labeled training examples &mdash; your system must detect them as out-of-distribution and classify them.
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-gray-500 text-left"><th class="pr-4 py-2">Signal Type</th><th class="pr-4 py-2">Modulation</th><th class="py-2">Assessment</th></tr></thead>
+              <tbody class="text-gray-400">
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-red-400">Airborne-detection</code></td><td class="pr-4 py-2">Pulsed</td><td class="py-2">Airborne surveillance radar</td></tr>
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-red-400">Airborne-range</code></td><td class="pr-4 py-2">Pulsed</td><td class="py-2">Airborne range-finding radar</td></tr>
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-red-400">Air-Ground-MTI</code></td><td class="pr-4 py-2">Pulsed</td><td class="py-2">Air-to-ground moving target indicator radar</td></tr>
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-red-400">EW-Jammer</code></td><td class="pr-4 py-2">Jamming</td><td class="py-2">Electronic warfare / broadband jammer</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-amber-400 mb-3 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-amber-500"></span> Civilian (NOT in training data)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-gray-500 text-left"><th class="pr-4 py-2">Signal Type</th><th class="pr-4 py-2">Modulation</th><th class="py-2">Description</th></tr></thead>
+              <tbody class="text-gray-400">
+                <tr class="border-t border-gray-800"><td class="pr-4 py-2"><code class="text-amber-400">AM radio</code></td><td class="pr-4 py-2">AM-DSB</td><td class="py-2">Commercial AM radio broadcast</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-cyan-900/20 border border-cyan-800/30 rounded-lg p-4 text-sm text-cyan-300">
+          <strong>Use these exact labels</strong> when submitting classifications via <code>/evaluate/submit</code>. Labels are case-insensitive. For example, <code>"Radar-Altimeter"</code> and <code>"radar-altimeter"</code> both work. Misclassifying a hostile signal as a friendly type means you miss the novelty detection points for that observation.
+        </div>
+      </div>
+    </section>
+
+    <!-- Scoring -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="scoring">Scoring</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-6">
+        <div class="text-center">
+          <p class="text-3xl font-bold text-gray-200">Total Score = <span class="text-cyan-400">40%</span> Classification + <span class="text-emerald-400">30%</span> Geolocation + <span class="text-purple-400">30%</span> Novelty</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-gray-800 border border-gray-700 rounded-xl p-5">
+            <h4 class="text-cyan-400 font-bold mb-2">Classification (40%)</h4>
+            <p class="text-gray-400 text-sm">Macro-averaged F1 score across all signal classes. Precision and recall weighted equally per class. Includes both friendly and non-friendly types.</p>
+          </div>
+          <div class="bg-gray-800 border border-gray-700 rounded-xl p-5">
+            <h4 class="text-emerald-400 font-bold mb-2">Geolocation (30%)</h4>
+            <p class="text-gray-400 text-sm">Exponential decay scoring based on position error. Scale = 200m. Closer estimates score higher. Requires <code class="text-cyan-400">estimated_latitude</code> and <code class="text-cyan-400">estimated_longitude</code> in submissions.</p>
+          </div>
+          <div class="bg-gray-800 border border-gray-700 rounded-xl p-5">
+            <h4 class="text-purple-400 font-bold mb-2">Novelty Detection (30%)</h4>
+            <p class="text-gray-400 text-sm">Can you spot signals that are NOT in the training data? <strong>60%</strong> for correctly flagging non-friendly signals (any label that isn't a friendly type), <strong>40%</strong> for identifying the specific hostile/civilian type from the catalog above.</p>
+          </div>
+        </div>
+
+        <div class="bg-purple-900/20 border border-purple-800/30 rounded-lg p-4 text-sm text-purple-300">
+          <strong>How scoring works:</strong> Your official score comes from the <strong>evaluation dataset</strong> (<code>/evaluate/observations</code> &rarr; <code>/evaluate/submit</code>). The live feed is for training and practice only. The eval set is fixed &mdash; every team gets the same observations. <strong>Any observation you don't submit counts as wrong</strong>, so aim for full coverage.
+        </div>
+
+        <div class="bg-amber-900/20 border border-amber-800/30 rounded-lg p-4 text-sm text-amber-300">
+          <strong>Tip:</strong> The training data only includes <strong>friendly</strong> signal types. Hostile and civilian signals are NOT in your labeled dataset. Your system needs to detect these unknown signals (novelty detection) and classify them using the hostile signal catalog from the intelligence briefing above.
+        </div>
+      </div>
+    </section>
+
+    <!-- Code Examples -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6" id="examples">Code Examples</h2>
+      <div class="space-y-4">
+
+        <details class="bg-gray-900 border border-gray-800 rounded-xl" open>
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="text-gray-200 font-medium">Python &mdash; Connect to SSE stream</span>
+          </summary>
+          <div class="px-6 pb-6 border-t border-gray-800 pt-4">
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-purple-400">import</span> json
+<span class="text-purple-400">import</span> requests
+
+API_URL = <span class="text-emerald-400">"http://&lt;server-address&gt;:8000"</span>
+API_KEY = <span class="text-emerald-400">"&lt;your-team-api-key&gt;"</span>
+
+<span class="text-gray-500"># Stream observations via SSE</span>
+resp = requests.get(
+    f<span class="text-emerald-400">"{API_URL}/feed/stream"</span>,
+    headers={<span class="text-emerald-400">"X-API-Key"</span>: API_KEY},
+    stream=<span class="text-cyan-400">True</span>
+)
+
+<span class="text-purple-400">for</span> line <span class="text-purple-400">in</span> resp.iter_lines(decode_unicode=<span class="text-cyan-400">True</span>):
+    <span class="text-purple-400">if</span> line.startswith(<span class="text-emerald-400">"data: "</span>):
+        data = line[<span class="text-cyan-400">6</span>:]
+        <span class="text-purple-400">if</span> data:
+            obs = json.loads(data)
+            print(f<span class="text-emerald-400">"Observation {obs['observation_id']} from {obs['receiver_id']}"</span>)
+            <span class="text-gray-500"># Process obs['iq_snapshot'] with your ML model here</span></code></pre>
+          </div>
+        </details>
+
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="text-gray-200 font-medium">Python &mdash; Submit a classification</span>
+          </summary>
+          <div class="px-6 pb-6 border-t border-gray-800 pt-4">
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-purple-400">import</span> requests
+
+resp = requests.post(
+    f<span class="text-emerald-400">"{API_URL}/submissions/classify"</span>,
+    headers={
+        <span class="text-emerald-400">"X-API-Key"</span>: API_KEY,
+        <span class="text-emerald-400">"Content-Type"</span>: <span class="text-emerald-400">"application/json"</span>
+    },
+    json={
+        <span class="text-emerald-400">"observation_id"</span>: <span class="text-emerald-400">"obs-a1b2c3"</span>,
+        <span class="text-emerald-400">"classification_label"</span>: <span class="text-emerald-400">"Radar-Altimeter"</span>,
+        <span class="text-emerald-400">"confidence"</span>: <span class="text-cyan-400">0.92</span>,
+        <span class="text-emerald-400">"estimated_latitude"</span>: <span class="text-cyan-400">49.2608</span>,
+        <span class="text-emerald-400">"estimated_longitude"</span>: <span class="text-cyan-400">-123.2460</span>
+    }
+)
+
+result = resp.json()
+print(f<span class="text-emerald-400">"Accepted: {result['accepted']}, Message: {result['message']}"</span>)</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-gray-900 border border-purple-800/50 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="text-gray-200 font-medium">Python &mdash; Evaluation flow (get scored)</span>
+          </summary>
+          <div class="px-6 pb-6 border-t border-gray-800 pt-4">
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-purple-400">import</span> requests
+
+API_URL = <span class="text-emerald-400">"http://&lt;server-address&gt;:8000"</span>
+API_KEY = <span class="text-emerald-400">"&lt;your-team-api-key&gt;"</span>
+headers = {<span class="text-emerald-400">"X-API-Key"</span>: API_KEY, <span class="text-emerald-400">"Content-Type"</span>: <span class="text-emerald-400">"application/json"</span>}
+
+<span class="text-gray-500"># 1. Fetch the eval dataset (same for every team)</span>
+eval_resp = requests.get(f<span class="text-emerald-400">"{API_URL}/evaluate/observations"</span>, headers=headers)
+eval_obs = eval_resp.json()[<span class="text-emerald-400">"observations"</span>]
+print(f<span class="text-emerald-400">"Got {len(eval_obs)} eval observations"</span>)
+
+<span class="text-gray-500"># 2. Classify each observation with your model</span>
+submissions = []
+<span class="text-purple-400">for</span> obs <span class="text-purple-400">in</span> eval_obs:
+    label = your_model.predict(obs[<span class="text-emerald-400">"iq_snapshot"</span>])   <span class="text-gray-500"># Your ML model</span>
+    lat, lon = your_model.geolocate(obs)              <span class="text-gray-500"># Optional geolocation</span>
+    submissions.append({
+        <span class="text-emerald-400">"observation_id"</span>: obs[<span class="text-emerald-400">"observation_id"</span>],
+        <span class="text-emerald-400">"classification_label"</span>: label,
+        <span class="text-emerald-400">"confidence"</span>: <span class="text-cyan-400">0.9</span>,
+        <span class="text-emerald-400">"estimated_latitude"</span>: lat,
+        <span class="text-emerald-400">"estimated_longitude"</span>: lon,
+    })
+
+<span class="text-gray-500"># 3. Submit and get your score immediately</span>
+score_resp = requests.post(
+    f<span class="text-emerald-400">"{API_URL}/evaluate/submit"</span>,
+    headers=headers,
+    json={<span class="text-emerald-400">"submissions"</span>: submissions}
+)
+result = score_resp.json()
+print(f<span class="text-emerald-400">"Score: {result['total_score']:.1f} (Best: {result['best_total_score']:.1f})"</span>)
+print(f<span class="text-emerald-400">"Coverage: {result['coverage']}% | Attempt #{result['attempt_number']}"</span>)</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-gray-900 border border-gray-800 rounded-xl">
+          <summary class="px-6 py-4 cursor-pointer flex items-center gap-3 select-none">
+            <span class="chevron text-gray-500">&#9654;</span>
+            <span class="text-gray-200 font-medium">curl &mdash; Quick reference</span>
+          </summary>
+          <div class="px-6 pb-6 border-t border-gray-800 pt-4">
+            <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-gray-500"># Health check (no auth)</span>
+curl http://&lt;server&gt;:8000/health
+
+<span class="text-gray-500"># Get receivers</span>
+curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/config/receivers
+
+<span class="text-gray-500"># Poll observations</span>
+curl -H "X-API-Key: YOUR_KEY" "http://&lt;server&gt;:8000/feed/observations?limit=10"
+
+<span class="text-gray-500"># Submit classification</span>
+curl -X POST http://&lt;server&gt;:8000/submissions/classify \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"observation_id":"obs-1","classification_label":"Radar-Altimeter","confidence":0.9}'
+
+<span class="text-gray-500"># Check your scores</span>
+curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/scores/me</code></pre>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- Important Notes -->
+    <section class="pb-12">
+      <h2 class="text-2xl font-bold mb-6" id="notes">Important Notes</h2>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <ul class="space-y-3 text-sm text-gray-400">
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>Use the exact <code class="text-cyan-400">observation_id</code> from the feed when submitting. Each observation is unique per receiver.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>The server does NOT group observations by emitter &mdash; the same emitter signal detected by multiple receivers produces multiple observations. Associating them is part of the challenge.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>No ground truth is exposed in the feed. You will not know the true signal type or emitter location during the event.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>Duplicate submissions for the same observation are rejected. Submit once per observation.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span><code class="text-cyan-400">time_of_arrival_ns</code> may be <code class="text-cyan-400">null</code> &mdash; handle this gracefully.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>Rate limits apply per team. If you get <code class="text-amber-400">429</code>, back off and retry after a few seconds.</span></li>
+          <li class="flex gap-2"><span class="text-gray-600 flex-shrink-0">&bull;</span> <span>The training data only contains <strong class="text-gray-200">friendly</strong> signal types. Hostile signals use different modulation profiles not in the training set.</span></li>
+          <li class="flex gap-2"><span class="text-purple-600 flex-shrink-0">&bull;</span> <span>Your <strong class="text-purple-300">official score</strong> comes from the evaluation endpoint (<code class="text-purple-400">/evaluate/submit</code>), not from the live feed submissions. The live feed is for training.</span></li>
+          <li class="flex gap-2"><span class="text-purple-600 flex-shrink-0">&bull;</span> <span>The eval dataset is fixed. Submit classifications for <strong class="text-gray-200">all</strong> eval observations &mdash; missing ones count as wrong. You can re-submit every 60 seconds; your best score is kept.</span></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 py-6">
+    <div class="max-w-5xl mx-auto px-6 text-center text-sm text-gray-600">
+      Find My Force &mdash; UBC Defence Tech Hackathon 2026
+    </div>
+  </footer>
+
+  <script>
+    // Check server health and update status badge
+    (async function() {
+      const badge = document.getElementById('status-badge');
+      try {
+        const resp = await fetch('/health');
+        const data = await resp.json();
+        if (data.simulation_state === 'running') {
+          badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-emerald-900/30 border-emerald-700/50 text-emerald-400';
+          badge.textContent = 'Simulation Running';
+        } else if (data.simulation_state === 'paused') {
+          badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-amber-900/30 border-amber-700/50 text-amber-400';
+          badge.textContent = 'Simulation Paused';
+        } else {
+          badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-gray-800 border-gray-700 text-gray-400';
+          badge.textContent = 'Simulation Stopped';
+        }
+      } catch {
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border bg-red-900/30 border-red-700/50 text-red-400';
+        badge.textContent = 'Server Unreachable';
+      }
+    })();
+  </script>
+</body>
+</html>
