@@ -219,6 +219,35 @@ async def update_scenario(
     return {"status": "updated"}
 
 
+# --- Evaluation toggle ---
+
+
+@router.post("/admin/evaluation/enable")
+async def enable_evaluation(
+    _: bool = Depends(require_admin_auth),
+    store: MemoryStore = Depends(get_store),
+) -> dict:
+    store.set_eval_enabled(True)
+    return {"status": "enabled", "evaluation_open": True}
+
+
+@router.post("/admin/evaluation/disable")
+async def disable_evaluation(
+    _: bool = Depends(require_admin_auth),
+    store: MemoryStore = Depends(get_store),
+) -> dict:
+    store.set_eval_enabled(False)
+    return {"status": "disabled", "evaluation_open": False}
+
+
+@router.get("/admin/evaluation/status")
+async def evaluation_status(
+    _: bool = Depends(require_admin_auth),
+    store: MemoryStore = Depends(get_store),
+) -> dict:
+    return {"evaluation_open": store.is_eval_enabled()}
+
+
 # --- Ground truth and scores ---
 
 

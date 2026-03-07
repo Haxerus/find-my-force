@@ -12,11 +12,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Decompress HDF5 if shipped as .gz (keeps upload under Railway's 500MB limit)
-RUN if [ -f RadComDynamic_augmented.hdf5.gz ]; then \
-        gunzip RadComDynamic_augmented.hdf5.gz; \
-    fi
-
 RUN useradd -m appuser && chown -R appuser:appuser /app
 USER appuser
 

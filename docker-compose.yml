@@ -7,7 +7,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ./RadComDynamic.hdf5:/app/RadComDynamic.hdf5:ro
+      - ./RadComDynamic_augmented.hdf5:/app/RadComDynamic_augmented.hdf5:ro
       - ./scenarios:/app/scenarios:ro
     restart: unless-stopped
     deploy:

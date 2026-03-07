@@ -71,9 +71,12 @@
       "latitude": 49.2630,
       "longitude": -123.2470,
       "waypoints": [
-        {"latitude": 49.2660, "longitude": -123.2500, "speed_mps": 15.0},
-        {"latitude": 49.2640, "longitude": -123.2550, "speed_mps": 15.0},
-        {"latitude": 49.2610, "longitude": -123.2480, "speed_mps": 15.0}
+        {"latitude": 49.2660, "longitude": -123.2430, "speed_mps": 15.0},
+        {"latitude": 49.2670, "longitude": -123.2480, "speed_mps": 15.0},
+        {"latitude": 49.2655, "longitude": -123.2520, "speed_mps": 15.0},
+        {"latitude": 49.2670, "longitude": -123.2560, "speed_mps": 15.0},
+        {"latitude": 49.2650, "longitude": -123.2520, "speed_mps": 15.0},
+        {"latitude": 49.2640, "longitude": -123.2460, "speed_mps": 15.0}
       ],
       "augmentation_profile": null
     },
@@ -100,7 +103,11 @@
       "longitude": -123.2510,
       "waypoints": [
         {"latitude": 49.2595, "longitude": -123.2490, "speed_mps": 5.0},
-        {"latitude": 49.2585, "longitude": -123.2520, "speed_mps": 5.0}
+        {"latitude": 49.2605, "longitude": -123.2505, "speed_mps": 5.0},
+        {"latitude": 49.2600, "longitude": -123.2525, "speed_mps": 5.0},
+        {"latitude": 49.2585, "longitude": -123.2535, "speed_mps": 5.0},
+        {"latitude": 49.2575, "longitude": -123.2515, "speed_mps": 5.0},
+        {"latitude": 49.2580, "longitude": -123.2490, "speed_mps": 5.0}
       ],
       "augmentation_profile": null
     },
@@ -168,8 +175,14 @@
       "latitude": 49.2550,
       "longitude": -123.2550,
       "waypoints": [
-        {"latitude": 49.2580, "longitude": -123.2500, "speed_mps": 18.0},
-        {"latitude": 49.2540, "longitude": -123.2580, "speed_mps": 18.0}
+        {"latitude": 49.2655, "longitude": -123.2530, "speed_mps": 18.0},
+        {"latitude": 49.2643, "longitude": -123.2487, "speed_mps": 18.0},
+        {"latitude": 49.2615, "longitude": -123.2469, "speed_mps": 18.0},
+        {"latitude": 49.2587, "longitude": -123.2487, "speed_mps": 18.0},
+        {"latitude": 49.2575, "longitude": -123.2530, "speed_mps": 18.0},
+        {"latitude": 49.2587, "longitude": -123.2573, "speed_mps": 18.0},
+        {"latitude": 49.2615, "longitude": -123.2591, "speed_mps": 18.0},
+        {"latitude": 49.2643, "longitude": -123.2573, "speed_mps": 18.0}
       ],
       "augmentation_profile": "noise_heavy"
     },
@@ -183,8 +196,13 @@
       "latitude": 49.2700,
       "longitude": -123.2500,
       "waypoints": [
-        {"latitude": 49.2680, "longitude": -123.2460, "speed_mps": 10.0},
-        {"latitude": 49.2710, "longitude": -123.2540, "speed_mps": 10.0}
+        {"latitude": 49.2720, "longitude": -123.2460, "speed_mps": 10.0},
+        {"latitude": 49.2720, "longitude": -123.2500, "speed_mps": 10.0},
+        {"latitude": 49.2730, "longitude": -123.2500, "speed_mps": 10.0},
+        {"latitude": 49.2730, "longitude": -123.2540, "speed_mps": 10.0},
+        {"latitude": 49.2710, "longitude": -123.2540, "speed_mps": 10.0},
+        {"latitude": 49.2710, "longitude": -123.2460, "speed_mps": 10.0},
+        {"latitude": 49.2700, "longitude": -123.2460, "speed_mps": 10.0}
       ],
       "augmentation_profile": "phase_shifted"
     },

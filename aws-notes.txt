@@ -1,0 +1,9 @@
+Public URL	http://3.236.140.37:8000
+Reference page	http://3.236.140.37:8000/
+Health check	http://3.236.140.37:8000/health
+Admin API key	yAer8pRTnNbSZs_HmeTj43CiE5ZFn3UP4pabHIQd19H3ySLLtdVl1rKlExtrJ3-K
+Instance	i-03f5cbb8071d22779 (t3.small, us-east-1)
+SSH	ssh -i ~/.ssh/fmf-hackathon.pem ubuntu@3.236.140.37
+
+Teardown
+aws ec2 terminate-instances --instance-ids i-03f5cbb8071d22779

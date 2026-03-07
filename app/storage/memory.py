@@ -40,6 +40,7 @@ class MemoryStore:
         self._team_request_times: dict[str, list[float]] = defaultdict(list)
 
         # Evaluation system
+        self._eval_enabled: bool = False
         self._eval_observations: list[Observation] = []
         self._eval_best_scores: dict[str, dict] = {}
         self._eval_attempt_count: dict[str, int] = defaultdict(int)
@@ -200,6 +201,16 @@ class MemoryStore:
     @property
     def total_observations(self) -> int:
         return self._total_observations
+
+    # --- Evaluation toggle ---
+
+    def is_eval_enabled(self) -> bool:
+        with self._lock:
+            return self._eval_enabled
+
+    def set_eval_enabled(self, enabled: bool) -> None:
+        with self._lock:
+            self._eval_enabled = enabled
 
     # --- Evaluation methods ---
 

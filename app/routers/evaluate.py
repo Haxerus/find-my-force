@@ -26,6 +26,11 @@ async def get_eval_observations(
     store: MemoryStore = Depends(get_store),
 ):
     """Get the fixed evaluation dataset. Same observations for every team."""
+    if not store.is_eval_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evaluation is not currently enabled. It will be opened by admins later.",
+        )
     eval_obs = store.get_eval_observations()
     if not eval_obs:
         raise HTTPException(
@@ -62,6 +67,11 @@ async def submit_eval(
     - Unsubmitted observations count as wrong.
     - Your best score is tracked across attempts.
     """
+    if not store.is_eval_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evaluation is not currently enabled. It will be opened by admins later.",
+        )
     eval_obs = store.get_eval_observations()
     if not eval_obs:
         raise HTTPException(
