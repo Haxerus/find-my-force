@@ -14,6 +14,8 @@ from app.models.domain import (
 )
 from app.models.requests import RegisterTeamRequest, UpdateScenarioRequest
 from app.models.responses import (
+    AdminEvalScoreEntry,
+    AdminEvalScoresResponse,
     AdminScoreEntry,
     AdminScoresResponse,
     GroundTruthEntry,
@@ -246,6 +248,41 @@ async def evaluation_status(
     store: MemoryStore = Depends(get_store),
 ) -> dict:
     return {"evaluation_open": store.is_eval_enabled()}
+
+
+@router.get(
+    "/admin/evaluation/scores",
+    response_model=AdminEvalScoresResponse,
+)
+async def admin_eval_scores(
+    _: bool = Depends(require_admin_auth),
+    store: MemoryStore = Depends(get_store),
+) -> AdminEvalScoresResponse:
+    all_best = store.get_all_eval_best_scores()
+    teams = store.list_teams()
+    team_names = {t.team_id: t.team_name for t in teams}
+
+    entries = []
+    for team_id, score in all_best.items():
+        attempts, _ = store.get_eval_attempt_info(team_id)
+        entries.append(
+            AdminEvalScoreEntry(
+                team_id=team_id,
+                team_name=team_names.get(team_id, "unknown"),
+                total_score=score["total_score"],
+                classification_score=score["classification_score"],
+                geolocation_score=score["geolocation_score"],
+                novelty_detection_score=score["novelty_detection_score"],
+                submissions_count=score["submissions_count"],
+                total_observations=score["total_observations"],
+                coverage=score["coverage"],
+                average_cep_meters=score["average_cep_meters"],
+                attempts=attempts,
+            )
+        )
+
+    entries.sort(key=lambda e: e.total_score, reverse=True)
+    return AdminEvalScoresResponse(scores=entries)
 
 
 # --- Ground truth and scores ---

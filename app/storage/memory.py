@@ -226,6 +226,10 @@ class MemoryStore:
         with self._lock:
             return self._eval_best_scores.get(team_id)
 
+    def get_all_eval_best_scores(self) -> dict[str, dict]:
+        with self._lock:
+            return dict(self._eval_best_scores)
+
     def set_eval_best_score(self, team_id: str, score: dict) -> None:
         with self._lock:
             self._eval_best_scores[team_id] = score

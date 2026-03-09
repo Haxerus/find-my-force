@@ -451,6 +451,14 @@
     <section>
       <h2 class="text-2xl font-bold mb-6" id="data">Data Format</h2>
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+        <div class="bg-cyan-900/20 border border-cyan-800/30 rounded-lg p-4 flex items-center justify-between">
+          <div>
+            <p class="text-cyan-300 text-sm font-medium">Training Data (Labeled Friendly Signals)</p>
+            <p class="text-gray-400 text-xs mt-1">HDF5 file containing labeled IQ waveforms for all friendly signal types across SNR levels.</p>
+          </div>
+          <a href="https://drive.google.com/file/d/1D5aS7c4bJ7yGk8X_E5vhm8_f4Ipf1gdl/view" target="_blank" rel="noopener" class="flex-shrink-0 ml-4 px-4 py-2 rounded-lg bg-cyan-800/50 text-cyan-300 text-sm font-semibold border border-cyan-700/50 hover:bg-cyan-800/70 transition-colors">Download &rarr;</a>
+        </div>
+
         <h3 class="text-lg font-semibold text-gray-200">IQ Snapshot</h3>
         <ul class="text-sm text-gray-400 list-disc ml-5 space-y-1">
           <li><strong>256 float values</strong> per observation</li>
@@ -584,7 +592,7 @@
             <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-purple-400">import</span> json
 <span class="text-purple-400">import</span> requests
 
-API_URL = <span class="text-emerald-400">"http://&lt;server-address&gt;:8000"</span>
+API_URL = <span class="text-emerald-400">"https://findmyforce.online"</span>
 API_KEY = <span class="text-emerald-400">"&lt;your-team-api-key&gt;"</span>
 
 <span class="text-gray-500"># Stream observations via SSE</span>
@@ -640,7 +648,7 @@ print(f<span class="text-emerald-400">"Accepted: {result['accepted']}, Message: 
           <div class="px-6 pb-6 border-t border-gray-800 pt-4">
             <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-purple-400">import</span> requests
 
-API_URL = <span class="text-emerald-400">"http://&lt;server-address&gt;:8000"</span>
+API_URL = <span class="text-emerald-400">"https://findmyforce.online"</span>
 API_KEY = <span class="text-emerald-400">"&lt;your-team-api-key&gt;"</span>
 headers = {<span class="text-emerald-400">"X-API-Key"</span>: API_KEY, <span class="text-emerald-400">"Content-Type"</span>: <span class="text-emerald-400">"application/json"</span>}
 
@@ -681,22 +689,22 @@ print(f<span class="text-emerald-400">"Coverage: {result['coverage']}% | Attempt
           </summary>
           <div class="px-6 pb-6 border-t border-gray-800 pt-4">
             <pre class="bg-gray-800 rounded-lg p-4 overflow-x-auto"><code class="text-gray-300"><span class="text-gray-500"># Health check (no auth)</span>
-curl http://&lt;server&gt;:8000/health
+curl https://findmyforce.online/health
 
 <span class="text-gray-500"># Get receivers</span>
-curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/config/receivers
+curl -H "X-API-Key: YOUR_KEY" https://findmyforce.online/config/receivers
 
 <span class="text-gray-500"># Poll observations</span>
-curl -H "X-API-Key: YOUR_KEY" "http://&lt;server&gt;:8000/feed/observations?limit=10"
+curl -H "X-API-Key: YOUR_KEY" "https://findmyforce.online/feed/observations?limit=10"
 
 <span class="text-gray-500"># Submit classification</span>
-curl -X POST http://&lt;server&gt;:8000/submissions/classify \
+curl -X POST https://findmyforce.online/submissions/classify \
   -H "X-API-Key: YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"observation_id":"obs-1","classification_label":"Radar-Altimeter","confidence":0.9}'
 
 <span class="text-gray-500"># Check your scores</span>
-curl -H "X-API-Key: YOUR_KEY" http://&lt;server&gt;:8000/scores/me</code></pre>
+curl -H "X-API-Key: YOUR_KEY" https://findmyforce.online/scores/me</code></pre>
           </div>
         </details>
 

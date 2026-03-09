@@ -1,1 +1,0 @@
-This codebase is for the backend server of the Find My Force hackathon. It consists of a simulated exercise involving radio receivers and transmitters. The receivers pick up RF data from the transmitters and output their observations over a web API (SSE/polling) that the participants can hit. It is currently being hosted on AWS at https://findmyforce.online.

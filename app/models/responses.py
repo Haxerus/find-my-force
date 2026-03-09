@@ -132,6 +132,24 @@ class AdminScoresResponse(BaseModel):
     scores: list[AdminScoreEntry]
 
 
+class AdminEvalScoreEntry(BaseModel):
+    team_id: str
+    team_name: str
+    total_score: float
+    classification_score: float
+    geolocation_score: float
+    novelty_detection_score: float
+    submissions_count: int
+    total_observations: int
+    coverage: float
+    average_cep_meters: Optional[float]
+    attempts: int
+
+
+class AdminEvalScoresResponse(BaseModel):
+    scores: list[AdminEvalScoreEntry]
+
+
 class EvalObservationsResponse(BaseModel):
     observations: list[ObservationResponse]
     count: int
